@@ -1,0 +1,63 @@
+#!/bin/bash
+# Commit guard hook
+# Enable with: git config core.hooksPath .githooks
+
+PASS_DIR=".claude/pass"
+TESTER_FILE="$PASS_DIR/tester.json"
+QUALITY_FILE="$PASS_DIR/quality.json"
+MAX_AGE_MINUTES=30
+
+if [ ! -f "$TESTER_FILE" ] || [ ! -f "$QUALITY_FILE" ]; then
+  echo ""
+  echo "========================================="
+  echo "  Missing test/quality pass files"
+  echo "========================================="
+  echo ""
+  echo "  Direct git commit is blocked."
+  echo "  Please ask Codex/Claude to use gitcommit-agent first:"
+  echo "    tester: backend pytest + frontend vitest + frontend build"
+  echo "    quality-engineer: security + comments + standards + RAG quality"
+  echo ""
+  echo "  To bypass intentionally: git commit --no-verify -m \"...\""
+  echo ""
+  exit 1
+fi
+
+tester_ts=$(node -e "console.log(new Date(JSON.parse(require('fs').readFileSync('$TESTER_FILE','utf8')).timestamp).getTime())" 2>/dev/null || echo "0")
+quality_ts=$(node -e "console.log(new Date(JSON.parse(require('fs').readFileSync('$QUALITY_FILE','utf8')).timestamp).getTime())" 2>/dev/null || echo "0")
+now=$(date +%s000 2>/dev/null || node -e "console.log(Date.now())")
+max_age_ms=$((MAX_AGE_MINUTES * 60 * 1000))
+
+if [ "$tester_ts" != "0" ] && [ "$quality_ts" != "0" ]; then
+  tester_age=$((now - tester_ts))
+  quality_age=$((now - quality_ts))
+  if [ "$tester_age" -gt "$max_age_ms" ] || [ "$quality_age" -gt "$max_age_ms" ]; then
+    echo ""
+    echo "========================================="
+    echo "  Pass files are expired"
+    echo "========================================="
+    echo ""
+    echo "  Pass files are older than ${MAX_AGE_MINUTES} minutes."
+    echo "  Please run gitcommit-agent again."
+    echo ""
+    exit 1
+  fi
+fi
+
+tester_status=$(node -e "console.log(JSON.parse(require('fs').readFileSync('$TESTER_FILE','utf8')).status)" 2>/dev/null || echo "unknown")
+quality_status=$(node -e "console.log(JSON.parse(require('fs').readFileSync('$QUALITY_FILE','utf8')).status)" 2>/dev/null || echo "unknown")
+
+if [ "$tester_status" != "pass" ] || [ "$quality_status" != "pass" ]; then
+  echo ""
+  echo "========================================="
+  echo "  Tests or quality checks did not pass"
+  echo "========================================="
+  echo "  tester status: $tester_status"
+  echo "  quality status: $quality_status"
+  echo ""
+  echo "  Fix the issues and run gitcommit-agent again."
+  echo ""
+  exit 1
+fi
+
+exit 0

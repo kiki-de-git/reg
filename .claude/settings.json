@@ -1,0 +1,36 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File .claude/hooks/user_prompt_submit.ps1"
+          }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "allow": [
+      "Bash(cd backend && ./.venv/Scripts/python.exe -m pytest *)",
+      "Bash(cd frontend && npm test *)",
+      "Bash(cd frontend && npm run build)",
+      "Bash(cd frontend && npm install *)",
+      "Bash(git status *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git push *)",
+      "Read(D:\\\\Reg\\\\**)",
+      "Edit(D:\\\\Reg\\\\**)"
+    ],
+    "additionalDirectories": [
+      "D:\\Reg",
+      "D:\\Reg\\.claude",
+      "D:\\Reg\\.claude\\hooks",
+      "D:\\Reg\\.claude\\skills",
+      "D:\\Reg\\.claude\\agents"
+    ]
+  }
+}

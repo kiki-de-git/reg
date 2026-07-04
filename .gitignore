@@ -1,0 +1,17 @@
+backend/.env
+backend/.venv/
+backend/__pycache__/
+backend/app/**/__pycache__/
+backend/tests/**/__pycache__/
+backend/tests/_storage/
+backend/.pytest_cache/
+backend/logs/
+backend/storage/
+frontend/.env
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/*.log
+npm-debug.log*
+.claude/pass/*.json
+.claude/pass/*.txt
